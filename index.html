@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0a0a1a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>语录——你的专属夜间梦话记录与分析助手</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app">
+    <!-- 启动页 -->
+    <div id="splash-screen" class="screen active">
+      <div class="splash-content">
+        <div class="logo">
+          <svg viewBox="0 0 120 120" class="logo-svg">
+            <circle cx="60" cy="60" r="50" fill="none" stroke="url(#grad1)" stroke-width="3"/>
+            <circle cx="60" cy="60" r="35" fill="none" stroke="url(#grad2)" stroke-width="2" opacity="0.6"/>
+            <circle cx="60" cy="60" r="20" fill="url(#grad3)" opacity="0.3"/>
+            <path d="M45 60 Q60 45 75 60 Q60 75 45 60" fill="url(#grad1)"/>
+            <circle cx="60" cy="60" r="4" fill="#fff"/>
+            <defs>
+              <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#a78bfa"/>
+                <stop offset="100%" style="stop-color:#67e8f9"/>
+              </linearGradient>
+              <linearGradient id="grad2" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#f472b6"/>
+                <stop offset="100%" style="stop-color:#a78bfa"/>
+              </linearGradient>
+              <linearGradient id="grad3" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" style="stop-color:#67e8f9"/>
+                <stop offset="100%" style="stop-color:#a78bfa"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <h1 class="app-title">语录</h1>
+        <p class="app-subtitle">你的专属夜间梦话记录与分析助手</p>
+        <div class="loading-bar">
+          <div class="loading-progress"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主页面 -->
+    <div id="main-screen" class="screen">
+      <header class="app-header">
+        <div class="header-content">
+          <div class="logo-small">
+            <svg viewBox="0 0 40 40" class="logo-svg-small">
+              <circle cx="20" cy="20" r="16" fill="none" stroke="url(#grad1)" stroke-width="2"/>
+              <circle cx="20" cy="20" r="10" fill="url(#grad3)" opacity="0.4"/>
+              <circle cx="20" cy="20" r="3" fill="#fff"/>
+            </svg>
+          </div>
+          <h1>语录</h1>
+          <button class="btn-icon" id="btn-settings" title="设置">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 1v6m0 6v6m4.22-10.22l4.24-4.24M6.34 6.34L2.1 2.1m17.8 17.8l-4.24-4.24M6.34 17.66l-4.24 4.24M23 12h-6m-6 0H1m20.07-4.93l-4.24 4.24M6.34 6.34l-4.24-4.24"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- 监测控制面板 -->
+        <section class="monitor-panel">
+          <div class="monitor-status" id="monitor-status">
+            <div class="status-indicator" id="status-indicator"></div>
+            <span class="status-text" id="status-text">准备就绪</span>
+          </div>
+          
+          <div class="visualizer-container">
+            <canvas id="audio-visualizer" width="300" height="120"></canvas>
+            <div class="visualizer-overlay">
+              <div class="recording-time" id="recording-time">00:00:00</div>
+            </div>
+          </div>
+
+          <div class="monitor-controls">
+            <button class="btn-monitor" id="btn-start-monitor">
+              <span class="btn-icon-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <circle cx="12" cy="12" r="4" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="btn-label">开始监测</span>
+            </button>
+            <button class="btn-monitor stop hidden" id="btn-stop-monitor">
+              <span class="btn-icon-inner">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
+                </svg>
+              </span>
+              <span class="btn-label">停止监测</span>
+            </button>
+          </div>
+
+          <div class="monitor-info">
+            <div class="info-item">
+              <span class="info-label">灵敏度</span>
+              <div class="sensitivity-slider">
+                <input type="range" id="sensitivity" min="1" max="10" value="5">
+                <div class="slider-labels">
+                  <span>低</span>
+                  <span>高</span>
+                </div>
+              </div>
+            </div>
+            <div class="info-item">
+              <span class="info-label">最小录音时长</span>
+              <select id="min-duration">
+                <option value="1">1秒</option>
+                <option value="2">2秒</option>
+                <option value="3" selected>3秒</option>
+                <option value="5">5秒</option>
+                <option value="10">10秒</option>
+                <option value="15">15秒</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- 录音列表 -->
+        <section class="recordings-section">
+          <div class="section-header">
+            <h2>录音记录</h2>
+            <span class="recordings-count" id="recordings-count">0 条</span>
+          </div>
+          
+          <div class="recordings-list" id="recordings-list">
+            <div class="empty-state" id="empty-state">
+              <svg viewBox="0 0 64 64" class="empty-icon">
+                <circle cx="32" cy="32" r="28" fill="none" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                <path d="M20 32h24M32 20v24" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity="0.5"/>
+              </svg>
+              <p>还没有录音记录</p>
+              <p class="empty-hint">点击上方"开始监测"，开启你的梦话探索之旅</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 统计概览 -->
+        <section class="stats-section">
+          <div class="section-header">
+            <h2>睡眠洞察</h2>
+          </div>
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-value" id="stat-total">0</div>
+              <div class="stat-label">总录音数</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-duration">0</div>
+              <div class="stat-label">总时长(分)</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-tonight">0</div>
+              <div class="stat-label">今晚录音</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-value" id="stat-avg">0</div>
+              <div class="stat-label">平均时长(秒)</div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- 底部导航 -->
+      <nav class="bottom-nav">
+        <button class="nav-item active" data-page="monitor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <circle cx="12" cy="12" r="4" fill="currentColor"/>
+          </svg>
+          <span>监测</span>
+        </button>
+        <button class="nav-item" data-page="recordings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <path d="M9 9l6 6M15 9l-6 6" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>记录</span>
+        </button>
+        <button class="nav-item" data-page="stats">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 20V10M12 20V4M6 20v-6"/>
+          </svg>
+          <span>分析</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- 录音详情页 -->
+    <div id="detail-screen" class="screen">
+      <header class="detail-header">
+        <button class="btn-back" id="btn-back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5m7 7l-7-7 7-7"/>
+          </svg>
+        </button>
+        <h2>录音详情</h2>
+        <button class="btn-icon" id="btn-delete-recording" title="删除">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2m3 0v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6h14"/>
+          </svg>
+        </button>
+      </header>
+      
+      <div class="detail-content">
+        <div class="detail-waveform">
+          <canvas id="detail-waveform" width="350" height="150"></canvas>
+        </div>
+        
+        <div class="detail-info">
+          <div class="detail-time" id="detail-time">--:--</div>
+          <div class="detail-date" id="detail-date">----/--/--</div>
+          <div class="detail-duration" id="detail-duration">0秒</div>
+        </div>
+
+        <div class="detail-tags" id="detail-tags">
+          <span class="tag">梦话</span>
+        </div>
+
+        <div class="playback-controls">
+          <button class="btn-play" id="btn-play">
+            <svg viewBox="0 0 24 24" fill="currentColor" id="icon-play">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+            <svg viewBox="0 0 24 24" fill="currentColor" id="icon-pause" class="hidden">
+              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z"/>
+            </svg>
+          </button>
+          <div class="playback-progress">
+            <div class="progress-bar">
+              <div class="progress-fill" id="playback-progress"></div>
+            </div>
+            <div class="progress-time">
+              <span id="current-time">0:00</span>
+              <span id="total-time">0:00</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-note">
+          <label>备注</label>
+          <textarea id="recording-note" placeholder="添加关于这段录音的备注..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置页 -->
+    <div id="settings-screen" class="screen">
+      <header class="detail-header">
+        <button class="btn-back" id="btn-back-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5m7 7l-7-7 7-7"/>
+          </svg>
+        </button>
+        <h2>设置</h2>
+      </header>
+      
+      <div class="settings-content">
+        <div class="settings-group">
+          <h3>监测设置</h3>
+          <div class="setting-item">
+            <span>自动停止时间</span>
+            <select id="auto-stop">
+              <option value="0">不自动停止</option>
+              <option value="2">2小时后</option>
+              <option value="4" selected>4小时后</option>
+              <option value="6">6小时后</option>
+              <option value="8">8小时后</option>
+            </select>
+          </div>
+          <div class="setting-item">
+            <span>录音质量</span>
+            <select id="audio-quality">
+              <option value="low">低 (节省空间)</option>
+              <option value="medium" selected>中</option>
+              <option value="high">高</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <h3>数据管理</h3>
+          <button class="setting-btn" id="btn-export">导出所有录音</button>
+          <button class="setting-btn danger" id="btn-clear">清除所有数据</button>
+        </div>
+
+        <div class="settings-group">
+          <h3>关于</h3>
+          <div class="about-info">
+            <p>语录 v1.0</p>
+            <p>你的专属夜间梦话记录与分析助手</p>
+            <p class="about-hint">所有数据仅存储在本地，保护你的隐私</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
